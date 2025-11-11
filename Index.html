@@ -5,110 +5,139 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MISBot</title>
     <style>
+        /* Global Styles */
         body {
-            font-family: Arial, sans-serif;
-            background-color: #1a1a1a;
-            color: #f0f0f0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             margin: 0;
             padding: 0;
+            overflow: hidden; /* Prevents whole page from scrolling */
         }
 
-        .container {
-            max-width: 800px;
-            margin: 50px auto;
-            padding: 20px;
-            background-color: #262626;
-            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
-            border-radius: 8px;
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            box-sizing: border-box;
+            border-right: 1px solid #333;
+        }
+
+        .sidebar-header {
             text-align: center;
-        }
-
-        .logo {
-            width: 100px;
-            height: 100px;
-            border-radius: 50%;
-            margin-bottom: 20px;
-        }
-
-        h1 {
-            color: #ff0000;
             margin-bottom: 30px;
         }
 
-        /* Adjusted form for better fixed-bottom behavior */
-        form {
-            display: flex;
-            justify-content: center;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background-color: #1a1a1a;
-            padding: 20px;
-            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.5);
+        .logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-bottom: 10px;
         }
 
-        input[type="text"] {
-            width: 70%;
-            max-width: 600px;
-            padding: 10px;
-            border: 1px solid #333;
-            border-radius: 20px 0 0 20px;
-            outline: none;
-            font-size: 16px;
-            background-color: #333;
-            color: #f0f0f0;
+        .sidebar-header h1 {
+            color: #ffffff;
+            font-size: 1.25rem;
+            margin: 0;
         }
 
-        button {
-            padding: 10px 20px;
-            border: none;
-            background-color: #ff0000;
-            color: white;
-            cursor: pointer;
-            border-radius: 0 20px 20px 0;
-            font-size: 16px;
-        }
-
-        button:hover {
-            background-color: #cc0000;
-        }
-        
-        button:disabled {
-            background-color: #555;
-            cursor: not-allowed;
-        }
-
-        .chat-container {
-            max-height: 50vh; /* Use viewport height */
+        .suggested-questions {
+            flex-grow: 1; /* Pushes footer to the bottom */
             overflow-y: auto;
-            margin-bottom: 100px; /* Make space for the fixed form */
-            padding: 10px;
         }
 
-        .chat-bubble {
-            padding: 10px 20px;
-            border-radius: 20px;
-            margin: 10px;
-            display: inline-block;
-            max-width: 70%;
-            word-wrap: break-word;
-            font-size: 16px;
-            text-align: left;
+        .suggested-questions h3 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #888;
+            margin-top: 0;
+            margin-bottom: 15px;
         }
 
-        .user-bubble {
-            background-color: #ff3333;
-            color: #fff;
+        .suggested-questions ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
         }
 
-        .bot-bubble {
-            background-color: #333;
+        .suggested-question-item {
+            background-color: #2a2a2a;
             color: #f0f0f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s ease;
         }
 
+        .suggested-question-item:hover {
+            background-color: #3a3a3a;
+        }
+
+        .sidebar-footer {
+            font-size: 0.75rem;
+            color: #777;
+            text-align: center;
+            padding-top: 20px;
+        }
+
+        /* Main Chat Area Styles */
+        .chat-area {
+            flex-grow: 1;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            position: relative; /* Context for chat input */
+        }
+
+        .welcome-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            color: #aaa;
+            text-align: center;
+        }
+
+        .welcome-message .logo {
+            width: 120px;
+            height: 120px;
+            opacity: 0.5;
+        }
+
+        .welcome-message h2 {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        .chat-log-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 24px;
+            padding-bottom: 120px; /* Space for the input form */
+        }
+
+        #chat-log {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Chat Bubble Styles (Formal) */
         .chat-bubble-container {
             display: flex;
+            width: 100%;
+            margin-bottom: 15px;
         }
         
         .chat-bubble-container.user {
@@ -118,19 +147,120 @@
         .chat-bubble-container.bot {
             justify-content: flex-start;
         }
+
+        .chat-bubble {
+            padding: 12px 18px;
+            border-radius: 20px;
+            max-width: 70%;
+            word-wrap: break-word;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* User bubble (using brand red) */
+        .user-bubble {
+            background-color: #ff0000;
+            color: #fff;
+        }
+
+        /* Bot bubble (formal, light gray) */
+        .bot-bubble {
+            background-color: #f0f0f0;
+            color: #222;
+            border: 1px solid #e0e0e0;
+        }
+        
+        /* Chat Input Area */
+        .chat-input-area {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 24px;
+            background: linear-gradient(to top, #ffffff, rgba(255,255,255,0.8));
+            border-top: 1px solid #e0e0e0;
+        }
+
+        #faq-form {
+            display: flex;
+            width: 100%;
+            max-width: 760px; /* Good reading width */
+            margin: 0 auto;
+        }
+
+        #faq-input {
+            flex-grow: 1;
+            border: 1px solid #ccc;
+            border-radius: 25px;
+            padding: 15px 20px;
+            font-size: 1rem;
+            outline: none;
+        }
+        #faq-input:focus {
+            border-color: #ff0000;
+            box-shadow: 0 0 5px rgba(255,0,0,0.3);
+        }
+
+        #submit-button {
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 25px;
+            margin-left: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        #submit-button:hover {
+            background-color: #cc0000;
+        }
+        
+        #submit-button:disabled {
+            background-color: #aaa;
+            cursor: not-allowed;
+        }
+
     </style>
 </head>
 <body>
-    <div class="container">
-        <img src="https://pbs.twimg.com/profile_images/517752957387816960/T7xsrRPM_400x400.jpeg" alt="MISBot Logo" class="logo">
-        <h1>MISBot FAQ</h1>
-        <div class="chat-container">
-            <ul id="chat-log" style="list-style-type: none; padding: 0;"></ul>
+    
+    <div class="app-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <img src="https://pbs.twimg.com/profile_images/517752957387816960/T7xsrRPM_400x400.jpeg" alt="MISBot Logo" class="logo"> <h1>MISBot FAQ</h1> </div>
+
+            <div class="suggested-questions">
+                <h3>Try these</h3>
+                <ul>
+                    <li class="suggested-question-item">How much is it to join?</li>
+                    <li class="suggested-question-item">Is it too late to join SMIS?</li>
+                    <li class="suggested-question-item">What is the vibe at SMIS events?</li>
+                    <li class="suggested-question-item">Does SMIS help with resumes?</li>
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <p>&copy; University of Georgia<br>Created by Ladi Fashogbon</p>
+            </div>
         </div>
-        <form id="faq-form">
-            <input type="text" id="faq-input" placeholder="Ask a question about SMIS..." required>
-            <button type="submit" id="submit-button">Ask</button>
-        </form>
+
+        <div class="chat-area">
+            
+            <div class="welcome-message" id="welcome-message">
+                <img src="https://pbs.twimg.com/profile_images/517752957387816960/T7xsrRPM_400x400.jpeg" alt="MISBot Logo" class="logo"> <h2>How can I help you today?</h2>
+            </div>
+
+            <div class="chat-log-container" id="chat-log-container">
+                <ul id="chat-log"></ul>
+            </div>
+
+            <div class="chat-input-area">
+                <form id="faq-form"> <input type="text" id="faq-input" placeholder="Ask a question about SMIS..." required> <button type="submit" id="submit-button">Ask</button> </form>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -139,40 +269,67 @@
             const input = document.getElementById('faq-input');
             const chatLog = document.getElementById('chat-log');
             const submitButton = document.getElementById('submit-button');
-            const chatContainer = document.querySelector('.chat-container');
+            const chatLogContainer = document.getElementById('chat-log-container');
+            const welcomeMessage = document.getElementById('welcome-message');
+            const suggestedQuestions = document.querySelectorAll('.suggested-question-item');
+            
+            let isChatStarted = false;
 
+            // Handle main form submission
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
                 const question = input.value.trim();
                 if (question === '') return;
+                
+                handleUserQuery(question);
+            });
+
+            // Handle clicking a suggested question
+            suggestedQuestions.forEach(item => {
+                item.addEventListener('click', () => {
+                    const question = item.textContent;
+                    handleUserQuery(question);
+                });
+            });
+
+            /**
+             * Handles all user queries, both typed and clicked
+             * @param {string} question - The user's question.
+             */
+            function handleUserQuery(question) {
+                if (!isChatStarted) {
+                    welcomeMessage.style.display = 'none';
+                    isChatStarted = true;
+                }
 
                 addChatBubble(question, 'user');
                 input.value = '';
-                submitButton.disabled = true; // Disable button while bot is "thinking"
+                submitButton.disabled = true; 
 
-                // This is the new part: calling the Google Apps Script backend
+                // Call the Google Apps Script backend
                 google.script.run
                     .withSuccessHandler(onBotSuccess)
                     .withFailureHandler(onBotFailure)
                     .askBot(question);
-            });
+            }
 
             function onBotSuccess(answer) {
                 addChatBubble(answer, 'bot');
-                submitButton.disabled = false; // Re-enable button
+                submitButton.disabled = false; 
                 input.focus();
             }
 
             function onBotFailure(error) {
                 console.error('There has been a problem with your Google Script operation:', error);
                 addChatBubble('Oops! Something went wrong on the server.', 'bot');
-                submitButton.disabled = false; // Re-enable button
+                submitButton.disabled = false;
                 input.focus();
             }
 
+            // Function to add a new bubble to the chat log
             function addChatBubble(text, sender) {
                 const li = document.createElement('li');
-                li.className = 'chat-bubble-container ' + sender;
+                li.className = 'chat-bubble-container ' + sender; 
                 
                 const bubble = document.createElement('div');
                 bubble.className = 'chat-bubble ' + (sender === 'user' ? 'user-bubble' : 'bot-bubble');
@@ -181,8 +338,8 @@
                 li.appendChild(bubble);
                 chatLog.appendChild(li);
 
-                // Scroll to bottom
-                chatContainer.scrollTop = chatContainer.scrollHeight;
+                // Scroll to the bottom of the chat log
+                chatLogContainer.scrollTop = chatLogContainer.scrollHeight;
             }
         });
     </script>
