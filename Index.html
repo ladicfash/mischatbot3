@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MISBot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1a1a1a;
+            color: #f0f0f0;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #262626;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #ff0000;
+            margin-bottom: 30px;
+        }
+
+        /* Adjusted form for better fixed-bottom behavior */
+        form {
+            display: flex;
+            justify-content: center;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #1a1a1a;
+            padding: 20px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        input[type="text"] {
+            width: 70%;
+            max-width: 600px;
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 20px 0 0 20px;
+            outline: none;
+            font-size: 16px;
+            background-color: #333;
+            color: #f0f0f0;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            background-color: #ff0000;
+            color: white;
+            cursor: pointer;
+            border-radius: 0 20px 20px 0;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #cc0000;
+        }
+        
+        button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+
+        .chat-container {
+            max-height: 50vh; /* Use viewport height */
+            overflow-y: auto;
+            margin-bottom: 100px; /* Make space for the fixed form */
+            padding: 10px;
+        }
+
+        .chat-bubble {
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin: 10px;
+            display: inline-block;
+            max-width: 70%;
+            word-wrap: break-word;
+            font-size: 16px;
+            text-align: left;
+        }
+
+        .user-bubble {
+            background-color: #ff3333;
+            color: #fff;
+        }
+
+        .bot-bubble {
+            background-color: #333;
+            color: #f0f0f0;
+        }
+
+        .chat-bubble-container {
+            display: flex;
+        }
+        
+        .chat-bubble-container.user {
+            justify-content: flex-end;
+        }
+
+        .chat-bubble-container.bot {
+            justify-content: flex-start;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <img src="https://pbs.twimg.com/profile_images/517752957387816960/T7xsrRPM_400x400.jpeg" alt="MISBot Logo" class="logo">
+        <h1>MISBot FAQ</h1>
+        <div class="chat-container">
+            <ul id="chat-log" style="list-style-type: none; padding: 0;"></ul>
+        </div>
+        <form id="faq-form">
+            <input type="text" id="faq-input" placeholder="Ask a question about SMIS..." required>
+            <button type="submit" id="submit-button">Ask</button>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('faq-form');
+            const input = document.getElementById('faq-input');
+            const chatLog = document.getElementById('chat-log');
+            const submitButton = document.getElementById('submit-button');
+            const chatContainer = document.querySelector('.chat-container');
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const question = input.value.trim();
+                if (question === '') return;
+
+                addChatBubble(question, 'user');
+                input.value = '';
+                submitButton.disabled = true; // Disable button while bot is "thinking"
+
+                // This is the new part: calling the Google Apps Script backend
+                google.script.run
+                    .withSuccessHandler(onBotSuccess)
+                    .withFailureHandler(onBotFailure)
+                    .askBot(question);
+            });
+
+            function onBotSuccess(answer) {
+                addChatBubble(answer, 'bot');
+                submitButton.disabled = false; // Re-enable button
+                input.focus();
+            }
+
+            function onBotFailure(error) {
+                console.error('There has been a problem with your Google Script operation:', error);
+                addChatBubble('Oops! Something went wrong on the server.', 'bot');
+                submitButton.disabled = false; // Re-enable button
+                input.focus();
+            }
+
+            function addChatBubble(text, sender) {
+                const li = document.createElement('li');
+                li.className = 'chat-bubble-container ' + sender;
+                
+                const bubble = document.createElement('div');
+                bubble.className = 'chat-bubble ' + (sender === 'user' ? 'user-bubble' : 'bot-bubble');
+                bubble.textContent = text;
+                
+                li.appendChild(bubble);
+                chatLog.appendChild(li);
+
+                // Scroll to bottom
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        });
+    </script>
+</body>
+</html>
